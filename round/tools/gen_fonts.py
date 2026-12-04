@@ -82,7 +82,9 @@ class Glyph:
         self.xadvance = xadvance
 
 
-def render_text_glyphs(font_path: Path, cap_px: int, chars: str, outline: int = 0) -> tuple[list[Glyph], int]:
+def render_text_glyphs(
+    font_path: Path, cap_px: int, chars: str, outline: int = 0, tabular: bool = False
+) -> tuple[list[Glyph], int]:
     """Render glyphs so that the digit height equals cap_px; the line box is the digit height."""
     probe = ImageFont.truetype(str(font_path), 100)
     _, t, _, b = probe.getbbox("0")
@@ -102,12 +104,22 @@ def render_text_glyphs(font_path: Path, cap_px: int, chars: str, outline: int = 
         else:
             draw.text((-l, -t), ch, font=font, fill=255)
         glyphs.append(Glyph(ch, img, l, t - cap_top, advance))
+    if tabular:
+        tabulate(glyphs)
     cap = cap_bottom - cap_top
     # Symmetric padding keeps VCENTER on the digits while giving room to overshooting glyphs.
     pad = max([0] + [-g.yoffset for g in glyphs] + [g.yoffset + g.image.height - cap for g in glyphs if ch_is_upper_or_symbol(g.char)])
     for g in glyphs:
         g.yoffset += pad
     return glyphs, cap + 2 * pad
+
+
+def tabulate(glyphs: list[Glyph]) -> None:
+    """Give every glyph the widest advance and center it in that cell, like tabular figures."""
+    cell = max(g.xadvance for g in glyphs)
+    for g in glyphs:
+        g.xoffset += (cell - g.xadvance) // 2
+        g.xadvance = cell
 
 
 def ch_is_upper_or_symbol(ch: str) -> bool:
@@ -191,8 +203,8 @@ def main() -> None:
     medium = fetch_barlow(args.cache, "Medium")
     time_cap = 54
 
-    write_font("time_solid", "Barlow Condensed SemiBold", *render_text_glyphs(bold, time_cap, DIGITS))
-    write_font("time_outline", "Barlow Condensed Medium Outline", *render_text_glyphs(medium, time_cap, DIGITS, outline=2))
+    write_font("time_solid", "Barlow Condensed SemiBold", *render_text_glyphs(bold, time_cap, DIGITS, tabular=True))
+    write_font("time_outline", "Barlow Condensed Medium Outline", *render_text_glyphs(medium, time_cap, DIGITS, outline=2, tabular=True))
     write_font("value", "Barlow Condensed SemiBold", *render_text_glyphs(bold, 19, TEXT_CHARS))
     write_font("small", "Barlow Condensed Medium", *render_text_glyphs(medium, 12, TEXT_CHARS))
     write_font("icons", "Material Design Icons", *render_icon_glyphs(args.nerd_font, 22))
