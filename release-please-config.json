@@ -1,0 +1,26 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "include-commit-authors": true,
+  "draft": true,
+  "force-tag-creation": true,
+  "separate-pull-requests": true,
+  "packages": {
+    "orbit": {
+      "release-type": "simple",
+      "package-name": "orbit",
+      "component": "orbit",
+      "bump-minor-pre-major": true,
+      "initial-version": "0.1.0",
+      "include-component-in-tag": true,
+      "include-v-in-tag": true,
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "xml",
+          "path": "manifest.xml",
+          "xpath": "/*[local-name()='manifest']/*[local-name()='application']/@version"
+        }
+      ]
+    }
+  }
+}
