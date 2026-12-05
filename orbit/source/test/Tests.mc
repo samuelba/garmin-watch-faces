@@ -181,3 +181,49 @@ function batteryIconFillsInTenPercentSteps(logger as Logger) as Boolean {
     Test.assertEqual(Icons.battery(130), "y");
     return true;
 }
+
+(:test)
+class FakeSample {
+    var data;
+
+    function initialize(d) {
+        data = d;
+    }
+}
+
+(:test)
+class FakeHistory {
+    var _samples as Array;
+    var _i as Number = 0;
+
+    function initialize(samples as Array) {
+        _samples = samples;
+    }
+
+    function next() {
+        if (_i >= _samples.size()) {
+            return null;
+        }
+        _i++;
+        return _samples[_i - 1];
+    }
+}
+
+(:test)
+function historySkipsSamplesWithoutData(logger as Logger) as Boolean {
+    var gaps = new FakeHistory([new FakeSample(null), new FakeSample(null), new FakeSample(57), new FakeSample(60)]);
+    Test.assertEqual(Health.newest(gaps), 57);
+    Test.assertEqual(Health.newest(new FakeHistory([new FakeSample(42)])), 42);
+    Test.assert(Health.newest(new FakeHistory([new FakeSample(null)])) == null);
+    Test.assert(Health.newest(new FakeHistory([])) == null);
+    Test.assert(Health.newest(null) == null);
+    return true;
+}
+
+(:test)
+function unknownGaugeValueShowsEmptyTrack(logger as Logger) as Boolean {
+    Test.assertEqual(Fields.percent(null), 0.0);
+    Test.assertEqual(Fields.percent(0), 0.0);
+    Test.assertEqual(Fields.percent(42), 0.42);
+    return true;
+}
