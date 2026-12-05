@@ -9,6 +9,7 @@ import Toybox.Weather;
 //! Sensor readings that are expensive to query, cached for a few minutes.
 module Health {
     const TTL = 300;
+    const LOOKBACK = 3600;
 
     var _bodyBattery as Number? = null;
     var _bodyBatteryTs as Number = 0;
@@ -39,7 +40,7 @@ module Health {
         if (now - _bodyBatteryTs >= TTL) {
             _bodyBatteryTs = now;
             _bodyBattery = (SensorHistory has :getBodyBatteryHistory)
-                ? toNumber(newest(SensorHistory.getBodyBatteryHistory({ :period => 1 })))
+                ? toNumber(newest(SensorHistory.getBodyBatteryHistory(recent())))
                 : null;
         }
         return _bodyBattery;
@@ -49,7 +50,7 @@ module Health {
         if (now - _stressTs >= TTL) {
             _stressTs = now;
             _stress = (SensorHistory has :getStressHistory)
-                ? toNumber(newest(SensorHistory.getStressHistory({ :period => 1 })))
+                ? toNumber(newest(SensorHistory.getStressHistory(recent())))
                 : null;
         }
         return _stress;
@@ -59,7 +60,7 @@ module Health {
         if (now - _altitudeTs >= TTL) {
             _altitudeTs = now;
             _altitude = (SensorHistory has :getElevationHistory)
-                ? toFloat(newest(SensorHistory.getElevationHistory({ :period => 1 })))
+                ? toFloat(newest(SensorHistory.getElevationHistory(recent())))
                 : null;
         }
         return _altitude;
@@ -70,7 +71,7 @@ module Health {
         if (now - _pressureTs >= TTL) {
             _pressureTs = now;
             var pa = (SensorHistory has :getPressureHistory)
-                ? toFloat(newest(SensorHistory.getPressureHistory({ :period => 1 })))
+                ? toFloat(newest(SensorHistory.getPressureHistory(recent())))
                 : null;
             _pressure = pa != null ? pa / 100.0 : null;
         }
@@ -102,12 +103,22 @@ module Health {
         return m != null ? m.value() : null;
     }
 
-    function newest(iter as SensorHistory.SensorHistoryIterator?) {
+    function recent() {
+        return { :period => new Time.Duration(LOOKBACK) };
+    }
+
+    //! Data of the newest sample that has any: the newest one is often empty
+    //! (off wrist, during an activity, not yet computed).
+    function newest(iter) {
         if (iter == null) {
             return null;
         }
-        var sample = iter.next();
-        return sample != null ? sample.data : null;
+        for (var sample = iter.next(); sample != null; sample = iter.next()) {
+            if (sample.data != null) {
+                return sample.data;
+            }
+        }
+        return null;
     }
 
     function toNumber(v) as Number? {

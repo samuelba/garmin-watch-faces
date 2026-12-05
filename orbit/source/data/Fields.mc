@@ -1,6 +1,7 @@
 import Toybox.ActivityMonitor;
 import Toybox.Lang;
 import Toybox.Math;
+import Toybox.SensorHistory;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
@@ -307,12 +308,14 @@ module Fields {
                 f = c.stats().battery / 100.0;
                 break;
             case Gid.BODY_BATTERY:
-                var bb = Health.bodyBattery(c.nowSec);
-                f = bb != null ? bb / 100.0 : null;
+                if (SensorHistory has :getBodyBatteryHistory) {
+                    f = percent(Health.bodyBattery(c.nowSec));
+                }
                 break;
             case Gid.STRESS:
-                var st = Health.stress(c.nowSec);
-                f = st != null ? st / 100.0 : null;
+                if (SensorHistory has :getStressHistory) {
+                    f = percent(Health.stress(c.nowSec));
+                }
                 inverted = true;
                 break;
             case Gid.STEPS:
@@ -331,6 +334,11 @@ module Fields {
                 break;
         }
         return f == null ? null : [f, inverted];
+    }
+
+    //! Unknown reads as empty, so the gauge keeps its track instead of vanishing.
+    function percent(v as Number?) as Float {
+        return v != null ? v / 100.0 : 0.0;
     }
 
     function ratio(v as Number?, goal as Number?) as Float? {
