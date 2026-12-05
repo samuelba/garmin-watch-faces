@@ -143,7 +143,7 @@ module SettingsMenu {
     }
 
     function notifyChanged() as Void {
-        (Application.getApp() as RoundApp).onSettingsChanged();
+        (Application.getApp() as OrbitApp).onSettingsChanged();
     }
 }
 

@@ -1,16 +1,16 @@
-# Round
+# Orbit
 
-A Connect IQ watch face for the fēnix 6X Pro, styled after the "Easy Round" layout: hours stacked over minutes, two segmented gauges, a two-line header and seven data slots around the edge. Weather comes from MeteoSwiss (via Open-Meteo) inside Switzerland and from Garmin weather elsewhere.
+A Connect IQ watch face for the fēnix 6X Pro: hours stacked over minutes, two segmented gauges, a two-line header and seven data slots around the edge. Weather comes from MeteoSwiss (via Open-Meteo) inside Switzerland and from Garmin weather elsewhere.
 
 ## Build
 
 Requirements: the Connect IQ SDK in `~/.Garmin/ConnectIQ` (with the `fenix6xpro` device downloaded through the SDK Manager), Java 17, and a developer key at `~/.Garmin/keys/developer_key.der`.
 
 ```sh
-make build        # bin/Round.prg
+make build        # bin/Orbit.prg
 make test         # unit tests in the simulator (start it first with make sim-start)
 make sim          # run the face in the simulator
-make export       # bin/Round.iq for a private beta upload
+make export       # bin/Orbit.iq for a private beta upload
 ```
 
 On Fedora the simulator and SDK Manager need older libraries than the system ships, so they run in the Ubuntu 22.04 distrobox `ciq`:
@@ -25,15 +25,15 @@ make sim-start
 Connect the watch over USB, unlock it, then:
 
 ```sh
-make install      # copies bin/Round.prg to GARMIN/Apps over MTP
+make install      # copies bin/Orbit.prg to GARMIN/Apps over MTP
 ```
 
-Unplug the watch and select **Round** under Watch Face.
+Unplug the watch and select **Orbit** under Watch Face.
 
 ## Customize
 
-- **On the watch:** hold MENU on the watch face → Watch Face → Round → Customize. You can change the theme, every data slot, both gauges, every color, the hour/minute styles, dividers, minute ticks, live seconds/heart rate and the weather source.
-- **On the phone:** sideloaded apps get no settings page in Garmin Connect. If you want one, upload `bin/Round.iq` as a beta app in the Connect IQ developer dashboard. Beta apps are visible only to your account.
+- **On the watch:** hold MENU on the watch face → Watch Face → Orbit → Customize. You can change the theme, every data slot, both gauges, every color, the hour/minute styles, dividers, minute ticks, live seconds/heart rate and the weather source.
+- **On the phone:** sideloaded apps get no settings page in Garmin Connect. If you want one, upload `bin/Orbit.iq` as a beta app in the Connect IQ developer dashboard. Beta apps are visible only to your account.
 
 Picking a single color switches the theme to *Custom* and keeps the other colors of the previous theme.
 

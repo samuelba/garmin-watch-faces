@@ -3,8 +3,8 @@ DEVICE   ?= fenix6xpro
 KEY      ?= $(HOME)/.Garmin/keys/developer_key.der
 BOX      ?= ciq
 BIN      := bin
-APP      := $(BIN)/Round.prg
-TEST_APP := $(BIN)/RoundTest.prg
+APP      := $(BIN)/Orbit.prg
+TEST_APP := $(BIN)/OrbitTest.prg
 SOURCES  := $(shell find source resources -type f) manifest.xml monkey.jungle
 MONKEYC  := $(SDK)/bin/monkeyc
 MONKEYDO := $(SDK)/bin/monkeydo
@@ -26,14 +26,14 @@ sim-start:
 	distrobox enter $(BOX) -- $(SDK)/bin/connectiq &
 
 sim: $(APP)
-	$(MONKEYDO) $(APP) $(DEVICE) -a $(BIN)/Round-settings.json:GARMIN/Settings/ROUND-settings.json
+	$(MONKEYDO) $(APP) $(DEVICE) -a $(BIN)/Orbit-settings.json:GARMIN/Settings/ORBIT-settings.json
 
 test: $(TEST_APP)
 	$(MONKEYDO) $(TEST_APP) $(DEVICE) -t
 
 export:
 	@mkdir -p $(BIN)
-	$(MONKEYC) -e -f monkey.jungle -o $(BIN)/Round.iq -y $(KEY) -r -w
+	$(MONKEYC) -e -f monkey.jungle -o $(BIN)/Orbit.iq -y $(KEY) -r -w
 
 install: $(APP)
 	tools/install-mtp.sh $(APP)

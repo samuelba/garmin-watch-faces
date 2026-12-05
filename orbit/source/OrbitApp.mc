@@ -4,7 +4,7 @@ import Toybox.System;
 import Toybox.WatchUi;
 
 (:background)
-class RoundApp extends Application.AppBase {
+class OrbitApp extends Application.AppBase {
     private var _view = null;
 
     function initialize() {

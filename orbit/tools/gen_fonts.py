@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate BMFont (.fnt + .png) bitmap fonts for the Round watch face.
+"""Generate BMFont (.fnt + .png) bitmap fonts for the Orbit watch face.
 
 Usage: python3 -I tools/gen_fonts.py [--cache DIR] [--nerd-font PATH]
 
@@ -220,7 +220,7 @@ def write_launcher_icon(bold: Path, size: int = 40) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--cache", type=Path, default=Path.home() / ".cache/round-watchface-fonts")
+    parser.add_argument("--cache", type=Path, default=Path.home() / ".cache/orbit-watchface-fonts")
     parser.add_argument("--nerd-font", type=Path, default=DEFAULT_NERD)
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
