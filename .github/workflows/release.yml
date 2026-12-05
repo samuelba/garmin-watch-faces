@@ -21,6 +21,7 @@ jobs:
         with:
           # A fine-grained PAT lets CI run on the release pull request. Without it, the release still works.
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          changelog-path: orbit/CHANGELOG.md
 
   # The action reports releases only for a package at the repository root, so read the tags
   # release-please put on this commit instead: one <face>-v<version> per released face.
