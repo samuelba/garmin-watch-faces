@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/samuelba/garmin-watch-faces/compare/orbit-v0.2.0...orbit-v0.2.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* keep body battery and stress gauges visible when the newest sample is empty (@samuelba) ([4c2f132](https://github.com/samuelba/garmin-watch-faces/commit/4c2f132a112973bacbcca0d8e6dae98c5f442314))
+
 ## 0.2.0 (2026-12-05)
 
 
