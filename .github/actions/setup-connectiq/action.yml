@@ -1,0 +1,95 @@
+name: Set up Connect IQ
+description: >-
+  Install the Connect IQ SDK and the device files the manifests list into ~/.Garmin/ConnectIQ.
+  Device files need a Garmin account, so the download logs in only when the cache misses.
+
+inputs:
+  sdk-version:
+    description: Connect IQ SDK version.
+    required: true
+  manifests:
+    description: Space-separated manifest.xml paths whose products to download.
+    required: true
+  garmin-username:
+    description: Garmin account for the device download.
+    required: true
+  garmin-password:
+    description: Password of the Garmin account.
+    required: true
+  agreement-hash:
+    description: Hash of the SDK license agreement, from `connect-iq-sdk-manager agreement view`.
+    required: true
+  cli-version:
+    description: Version of lindell/connect-iq-sdk-manager-cli.
+    default: 0.8.4
+  cli-sha256:
+    description: SHA-256 of the CLI's Linux x86_64 tarball.
+    default: 5d57b8f9cfcd02d3b3f48e19d6daca0480e4c6f627926f15d8617ef8a6f57e0b
+
+runs:
+  using: composite
+  steps:
+    - id: products
+      shell: bash
+      env:
+        MANIFESTS: ${{ inputs.manifests }}
+      run: |
+        products="$(sed -n 's/.*<iq:product id="\([^"]*\)".*/\1/p' $MANIFESTS | sort -u | paste -sd,)"
+        echo "list=$products" >> "$GITHUB_OUTPUT"
+        echo "hash=$(printf '%s' "$products" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+    - id: cache
+      uses: actions/cache@v6
+      with:
+        path: ~/.Garmin/ConnectIQ
+        key: connectiq-${{ inputs.sdk-version }}-${{ steps.products.outputs.hash }}
+
+    - name: Install the SDK manager
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        VERSION: ${{ inputs.cli-version }}
+        SHA256: ${{ inputs.cli-sha256 }}
+      run: |
+        tarball="connect-iq-sdk-manager-cli_${VERSION}_Linux_x86_64.tar.gz"
+        curl -sSfL -o "$RUNNER_TEMP/$tarball" \
+          "https://github.com/lindell/connect-iq-sdk-manager-cli/releases/download/v${VERSION}/${tarball}"
+        echo "$SHA256  $RUNNER_TEMP/$tarball" | sha256sum -c -
+        mkdir -p "$RUNNER_TEMP/sdkmanager"
+        tar -xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP/sdkmanager" connect-iq-sdk-manager
+
+    - name: Download the SDK and the devices
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        GARMIN_USERNAME: ${{ inputs.garmin-username }}
+        GARMIN_PASSWORD: ${{ inputs.garmin-password }}
+        AGREEMENT_HASH: ${{ inputs.agreement-hash }}
+        SDK_VERSION: ${{ inputs.sdk-version }}
+        PRODUCTS: ${{ steps.products.outputs.list }}
+      run: |
+        for name in GARMIN_USERNAME GARMIN_PASSWORD AGREEMENT_HASH; do
+          [ -n "${!name}" ] || { echo "::error::$name is not set. See CI in the README."; exit 1; }
+        done
+        cli="$RUNNER_TEMP/sdkmanager/connect-iq-sdk-manager"
+        "$cli" agreement accept --agreement-hash="$AGREEMENT_HASH"
+        "$cli" login
+        "$cli" sdk set "$SDK_VERSION"
+        "$cli" device download --device="$PRODUCTS" --include-fonts
+        # The login token lives here; it must not end up in the cache.
+        rm -f ~/.Garmin/ConnectIQ/sdkmanager-config.ini
+
+    # In a container job $HOME is /github/home, but Java (monkeyc) takes the home from passwd.
+    - name: Link the SDK into the passwd home
+      shell: bash
+      run: |
+        passwd_home="$(getent passwd "$(id -u)" | cut -d: -f6)"
+        if [ "$passwd_home" != "$HOME" ]; then
+          ln -sfn "$HOME/.Garmin" "$passwd_home/.Garmin"
+        fi
+
+    - name: Check the SDK
+      shell: bash
+      run: |
+        "$(cat ~/.Garmin/ConnectIQ/current-sdk.cfg)/bin/monkeyc" --version
+        ls ~/.Garmin/ConnectIQ/Devices

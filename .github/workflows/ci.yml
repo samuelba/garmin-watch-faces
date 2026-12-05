@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  SDK_VERSION: 9.3.0
+
+jobs:
+  generated:
+    name: Generated files are current
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        face: [orbit]
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -I ${{ matrix.face }}/tools/gen_settings.py
+      - run: git diff --exit-code
+      - run: shellcheck ${{ matrix.face }}/tools/*.sh
+
+  build:
+    name: Build and test
+    # Device files need the Garmin login, which pull requests from forks don't get.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    # The simulator needs webkit2gtk-4.0, which Ubuntu dropped after 22.04.
+    container: ubuntu:22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        face: [orbit]
+    steps:
+      - name: Install packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates curl git make openjdk-17-jre-headless openssl zstd \
+            xvfb dbus libwebkit2gtk-4.0-37 libjpeg8 libusb-1.0-0 libsecret-1-0 libxxf86vm1 libsm6
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-connectiq
+        with:
+          sdk-version: ${{ env.SDK_VERSION }}
+          manifests: ${{ matrix.face }}/manifest.xml
+          garmin-username: ${{ secrets.GARMIN_USERNAME }}
+          garmin-password: ${{ secrets.GARMIN_PASSWORD }}
+          agreement-hash: ${{ vars.CIQ_AGREEMENT_HASH }}
+      # CI builds are only checked, so a throwaway key keeps the real one out of pull requests.
+      - name: Make a developer key
+        run: |
+          openssl genrsa -out "$RUNNER_TEMP/key.pem" 4096
+          openssl pkcs8 -topk8 -nocrypt -inform PEM -outform DER -in "$RUNNER_TEMP/key.pem" -out "$RUNNER_TEMP/key.der"
+      - run: make -C ${{ matrix.face }} dist KEY="$RUNNER_TEMP/key.der"
+      - name: Unit tests in the simulator
+        run: |
+          Xvfb :99 -screen 0 1024x768x24 &
+          export DISPLAY=:99
+          dbus-run-session -- "$(cat ~/.Garmin/ConnectIQ/current-sdk.cfg)/bin/simulator" > "$RUNNER_TEMP/simulator.log" 2>&1 &
+          sleep 15
+          make -C ${{ matrix.face }} test KEY="$RUNNER_TEMP/key.der"
+      - if: failure()
+        run: cat "$RUNNER_TEMP/simulator.log" || true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.face }}-ci-build
+          path: ${{ matrix.face }}/bin/dist/*
+          if-no-files-found: error

@@ -11,6 +11,7 @@ make build        # bin/Orbit.prg
 make test         # unit tests in the simulator (start it first with make sim-start)
 make sim          # run the face in the simulator
 make export       # bin/Orbit.iq for a private beta upload
+make dist         # bin/dist/Orbit-<version>.iq and Orbit-<version>-<device>.prg, as a release has them
 ```
 
 On Fedora the simulator and SDK Manager need older libraries than the system ships, so they run in the Ubuntu 22.04 distrobox `ciq`:
@@ -22,10 +23,16 @@ make sim-start
 
 ## Install on the watch (no store needed)
 
-Connect the watch over USB, unlock it, then:
+Each [release](https://github.com/samuelba/garmin-watch-faces/releases) has two kinds of file:
+
+- `Orbit-<version>-<device>.prg` (e.g. `-fenix6xpro.prg`): the face for one watch, to copy onto it yourself.
+- `Orbit-<version>.iq`: the package for the Connect IQ store or a beta app in the [developer dashboard](https://apps.garmin.com/developer/dashboard).
+
+Connect the watch over USB, unlock it, and copy the `.prg` into `GARMIN/Apps` on the watch's storage. On Linux, the MTP script copies it for you:
 
 ```sh
-make install      # copies bin/Orbit.prg to GARMIN/Apps over MTP
+tools/install-mtp.sh ~/Downloads/Orbit-0.1.0-fenix6xpro.prg
+make install      # or build bin/Orbit.prg from source and copy it
 ```
 
 Unplug the watch and select **Orbit** under Watch Face.
@@ -63,6 +70,28 @@ The **Wind** field shows an arrow pointing where the wind blows to, the compass 
 make resources
 make fonts
 ```
+
+## CI and releases
+
+CI builds the face and runs the unit tests in the simulator on every pull request and push to `main`. Releases are made by [release-please](https://github.com/googleapis/release-please) from [Conventional Commits](https://www.conventionalcommits.org): merging its release pull request tags `orbit-v<version>`, sets the version in `manifest.xml`, builds the `.iq` and `.prg` files with the developer key and publishes the release.
+
+Repository settings it needs:
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `GARMIN_USERNAME`, `GARMIN_PASSWORD` | secret | A Garmin account, to download device files. Accounts with two-step verification can't log in from CI. |
+| `CIQ_AGREEMENT_HASH` | variable | The hash `connect-iq-sdk-manager agreement view` ([CLI](https://github.com/lindell/connect-iq-sdk-manager-cli)) prints after the SDK license agreement. |
+| `CIQ_DEVELOPER_KEY` | secret | `base64 -w0 ~/.Garmin/keys/developer_key.der`. The store accepts updates only if they're signed with the key of the first upload. |
+| `RELEASE_PLEASE_TOKEN` | secret, optional | A fine-grained PAT, so CI also runs on the release pull request. |
+
+```sh
+gh secret set GARMIN_USERNAME
+gh secret set GARMIN_PASSWORD
+gh variable set CIQ_AGREEMENT_HASH --body <hash>
+base64 -w0 ~/.Garmin/keys/developer_key.der | gh secret set CIQ_DEVELOPER_KEY
+```
+
+The SDK and device files are cached, so CI logs in to Garmin only when the SDK version or the device list changes.
 
 ## Credits
 

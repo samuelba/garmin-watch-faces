@@ -1,0 +1,107 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  SDK_VERSION: 9.3.0
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      # Also drops merge commits and rebased copies from the notes of the release pull request.
+      - uses: samuelba/actions/release-please@563bf7ae6023a9191920575d554f912a7389a888 # v1.1.0
+        with:
+          # A fine-grained PAT lets CI run on the release pull request. Without it, the release still works.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+
+  # The action reports releases only for a package at the repository root, so read the tags
+  # release-please put on this commit instead: one <face>-v<version> per released face.
+  tags:
+    needs: release-please
+    runs-on: ubuntu-latest
+    outputs:
+      releases: ${{ steps.tags.outputs.releases }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: tags
+        run: |
+          releases="$(git ls-remote --tags origin |
+            awk -v sha="$GITHUB_SHA" '$1 == sha { sub("^refs/tags/", "", $2); sub(/\^\{\}$/, "", $2); print $2 }' |
+            sort -u | while read -r tag; do
+              face="${tag%-v*}"
+              if [ "$face" != "$tag" ] && [ -f "$face/manifest.xml" ]; then
+                printf '{"tag":"%s","face":"%s","version":"%s"}\n' "$tag" "$face" "${tag##*-v}"
+              fi
+            done | jq -cs .)"
+          echo "releases=$releases" >> "$GITHUB_OUTPUT"
+          echo "Releases: $releases"
+
+  build:
+    needs: tags
+    if: needs.tags.outputs.releases != '[]'
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04
+    strategy:
+      matrix:
+        release: ${{ fromJSON(needs.tags.outputs.releases) }}
+    steps:
+      - name: Install packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl git make openjdk-17-jre-headless zstd
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-connectiq
+        with:
+          sdk-version: ${{ env.SDK_VERSION }}
+          manifests: ${{ matrix.release.face }}/manifest.xml
+          garmin-username: ${{ secrets.GARMIN_USERNAME }}
+          garmin-password: ${{ secrets.GARMIN_PASSWORD }}
+          agreement-hash: ${{ vars.CIQ_AGREEMENT_HASH }}
+      # The store accepts an update only if it is signed with the key of the first upload.
+      - name: Build the release files
+        env:
+          CIQ_DEVELOPER_KEY: ${{ secrets.CIQ_DEVELOPER_KEY }}
+          FACE: ${{ matrix.release.face }}
+          VERSION: ${{ matrix.release.version }}
+        run: |
+          [ -n "$CIQ_DEVELOPER_KEY" ] || { echo "::error::CIQ_DEVELOPER_KEY is not set. See CI in the README."; exit 1; }
+          manifest_version="$(sed -n 's/.*<iq:application[^>]* version="\([^"]*\)".*/\1/p' "$FACE/manifest.xml")"
+          [ "$manifest_version" = "$VERSION" ] || { echo "::error::$FACE/manifest.xml has $manifest_version, the tag $VERSION"; exit 1; }
+          printf '%s' "$CIQ_DEVELOPER_KEY" | base64 -d > "$RUNNER_TEMP/developer_key.der"
+          make -C "$FACE" dist KEY="$RUNNER_TEMP/developer_key.der"
+          rm "$RUNNER_TEMP/developer_key.der"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.release.tag }}
+          path: ${{ matrix.release.face }}/bin/dist/*
+          if-no-files-found: error
+
+  # release-please makes a draft, so the release appears only once its files are attached.
+  publish:
+    needs: [tags, build]
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        release: ${{ fromJSON(needs.tags.outputs.releases) }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ matrix.release.tag }}
+          path: dist
+      - name: Attach the files and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ matrix.release.tag }}
+        run: |
+          gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+          gh release edit "$TAG" --draft=false --repo "$GITHUB_REPOSITORY"
