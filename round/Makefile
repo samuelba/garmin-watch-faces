@@ -26,7 +26,7 @@ sim-start:
 	distrobox enter $(BOX) -- $(SDK)/bin/connectiq &
 
 sim: $(APP)
-	$(MONKEYDO) $(APP) $(DEVICE)
+	$(MONKEYDO) $(APP) $(DEVICE) -a $(BIN)/Round-settings.json:GARMIN/Settings/ROUND-settings.json
 
 test: $(TEST_APP)
 	$(MONKEYDO) $(TEST_APP) $(DEVICE) -t

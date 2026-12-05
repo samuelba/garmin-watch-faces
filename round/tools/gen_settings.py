@@ -37,6 +37,8 @@ FIELDS = [
     ("ALTITUDE", "Altitude"),
     ("PRESSURE", "Pressure"),
     ("SECONDS", "Seconds"),
+    ("WIND", "Wind"),
+    ("DAY_DATE", "Day + date"),
 ]
 
 GAUGES = [
@@ -50,15 +52,15 @@ GAUGES = [
 ]
 
 SLOTS = [
-    ("slot0", "Top", "DATE"),
-    ("slot1", "Top 2", "WEEKDAY"),
-    ("slot2", "Left 1", "STEPS"),
-    ("slot3", "Left 2", "NOTIFICATIONS"),
-    ("slot4", "Left 3", "HEART"),
-    ("slot5", "Right 1", "WEATHER"),
-    ("slot6", "Right 2", "BODY_BATTERY"),
+    ("slot0", "Top", "WEEKDAY"),
+    ("slot1", "Top 2", "DATE"),
+    ("slot2", "Left 1", "HEART"),
+    ("slot3", "Left 2", "WEATHER"),
+    ("slot4", "Left 3", "RAIN"),
+    ("slot5", "Right 1", "ALTITUDE"),
+    ("slot6", "Right 2", "BATTERY_DAYS"),
     ("slot7", "Right 3", "SUN"),
-    ("slot8", "Bottom", "BATTERY"),
+    ("slot8", "Bottom", "WIND"),
 ]
 
 GAUGE_SLOTS = [("gaugeL", "Left gauge", "STEPS"), ("gaugeR", "Right gauge", "STRESS")]
@@ -94,7 +96,7 @@ THEMES = [
     ("Ember", [0x000000, 0xFFFFFF, 0xFF0000, 0xFFFFFF, 0xFF5555, 0x550000, 0xFF0000, 0x555555]),
     ("Violet", [0x000000, 0xFFFFFF, 0xAA55FF, 0xFFAAFF, 0xAA55FF, 0x5500AA, 0xAA55FF, 0x555555]),
 ]
-DEFAULT_THEME = 1
+DEFAULT_THEME = 4
 
 LISTS = [
     ("hourStyle", "Hour style", ["Outline", "Solid"], 0),
@@ -107,7 +109,6 @@ TOGGLES = [
     ("dividers", "Divider lines", True),
     ("ticks", "Minute ticks", False),
     ("gaugeLevel", "Level colors", False),
-    ("chMark", "MeteoSwiss badge", True),
     ("live", "Live seconds/HR", False),
 ]
 
@@ -209,6 +210,7 @@ module Catalog {{
     const COLOR_NAMES = {mc_array([f"Rez.Strings.col{i}" for i in range(len(COLORS))])};
     const THEME_NAMES = {mc_array([f"Rez.Strings.theme{i}" for i in range(len(THEMES))])};
     const THEMES = {mc_array(themes)};
+    const DEFAULT_THEME = {DEFAULT_THEME};
 {lists}
 }}
 """

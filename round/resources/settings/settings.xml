@@ -37,6 +37,8 @@
             <listEntry value="20">@Strings.f_ALTITUDE</listEntry>
             <listEntry value="21">@Strings.f_PRESSURE</listEntry>
             <listEntry value="22">@Strings.f_SECONDS</listEntry>
+            <listEntry value="23">@Strings.f_WIND</listEntry>
+            <listEntry value="24">@Strings.f_DAY_DATE</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.slot1" title="@Strings.slot1">
@@ -64,6 +66,8 @@
             <listEntry value="20">@Strings.f_ALTITUDE</listEntry>
             <listEntry value="21">@Strings.f_PRESSURE</listEntry>
             <listEntry value="22">@Strings.f_SECONDS</listEntry>
+            <listEntry value="23">@Strings.f_WIND</listEntry>
+            <listEntry value="24">@Strings.f_DAY_DATE</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.slot2" title="@Strings.slot2">
@@ -91,6 +95,8 @@
             <listEntry value="20">@Strings.f_ALTITUDE</listEntry>
             <listEntry value="21">@Strings.f_PRESSURE</listEntry>
             <listEntry value="22">@Strings.f_SECONDS</listEntry>
+            <listEntry value="23">@Strings.f_WIND</listEntry>
+            <listEntry value="24">@Strings.f_DAY_DATE</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.slot3" title="@Strings.slot3">
@@ -118,6 +124,8 @@
             <listEntry value="20">@Strings.f_ALTITUDE</listEntry>
             <listEntry value="21">@Strings.f_PRESSURE</listEntry>
             <listEntry value="22">@Strings.f_SECONDS</listEntry>
+            <listEntry value="23">@Strings.f_WIND</listEntry>
+            <listEntry value="24">@Strings.f_DAY_DATE</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.slot4" title="@Strings.slot4">
@@ -145,6 +153,8 @@
             <listEntry value="20">@Strings.f_ALTITUDE</listEntry>
             <listEntry value="21">@Strings.f_PRESSURE</listEntry>
             <listEntry value="22">@Strings.f_SECONDS</listEntry>
+            <listEntry value="23">@Strings.f_WIND</listEntry>
+            <listEntry value="24">@Strings.f_DAY_DATE</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.slot5" title="@Strings.slot5">
@@ -172,6 +182,8 @@
             <listEntry value="20">@Strings.f_ALTITUDE</listEntry>
             <listEntry value="21">@Strings.f_PRESSURE</listEntry>
             <listEntry value="22">@Strings.f_SECONDS</listEntry>
+            <listEntry value="23">@Strings.f_WIND</listEntry>
+            <listEntry value="24">@Strings.f_DAY_DATE</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.slot6" title="@Strings.slot6">
@@ -199,6 +211,8 @@
             <listEntry value="20">@Strings.f_ALTITUDE</listEntry>
             <listEntry value="21">@Strings.f_PRESSURE</listEntry>
             <listEntry value="22">@Strings.f_SECONDS</listEntry>
+            <listEntry value="23">@Strings.f_WIND</listEntry>
+            <listEntry value="24">@Strings.f_DAY_DATE</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.slot7" title="@Strings.slot7">
@@ -226,6 +240,8 @@
             <listEntry value="20">@Strings.f_ALTITUDE</listEntry>
             <listEntry value="21">@Strings.f_PRESSURE</listEntry>
             <listEntry value="22">@Strings.f_SECONDS</listEntry>
+            <listEntry value="23">@Strings.f_WIND</listEntry>
+            <listEntry value="24">@Strings.f_DAY_DATE</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.slot8" title="@Strings.slot8">
@@ -253,6 +269,8 @@
             <listEntry value="20">@Strings.f_ALTITUDE</listEntry>
             <listEntry value="21">@Strings.f_PRESSURE</listEntry>
             <listEntry value="22">@Strings.f_SECONDS</listEntry>
+            <listEntry value="23">@Strings.f_WIND</listEntry>
+            <listEntry value="24">@Strings.f_DAY_DATE</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.gaugeL" title="@Strings.gaugeL">
@@ -533,9 +551,6 @@
         <settingConfig type="boolean"/>
     </setting>
     <setting propertyKey="@Properties.gaugeLevel" title="@Strings.gaugeLevel">
-        <settingConfig type="boolean"/>
-    </setting>
-    <setting propertyKey="@Properties.chMark" title="@Strings.chMark">
         <settingConfig type="boolean"/>
     </setting>
     <setting propertyKey="@Properties.live" title="@Strings.live">

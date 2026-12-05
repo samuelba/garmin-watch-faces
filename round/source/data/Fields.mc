@@ -9,7 +9,6 @@ import Toybox.Time.Gregorian;
 module Icons {
     const STEPS = "A";
     const HEART = "B";
-    const BATTERY = "C";
     const NOTIFICATIONS = "D";
     const BLUETOOTH = "E";
     const BLUETOOTH_OFF = "F";
@@ -27,6 +26,22 @@ module Icons {
     const RAIN = "S";
     const THERMOMETER = "T";
     const TIMER = "U";
+    const WIND = "n";
+    const ARROWS = "01234567";
+    const BATTERY_LEVELS = "opqrstuvwxy";
+
+    //! Sideways battery filled in 10 % steps.
+    function battery(percent as Number) as String {
+        var i = (percent + 5) / 10;
+        i = i < 0 ? 0 : (i > 10 ? 10 : i);
+        return BATTERY_LEVELS.substring(i, i + 1) as String;
+    }
+
+    //! Arrow pointing where the wind blows to; bearing is where it comes from, in degrees.
+    function windArrow(bearing as Number) as String {
+        var sector = (((bearing + 180) % 360 + 22) / 45) % 8;
+        return ARROWS.substring(sector, sector + 1) as String;
+    }
 }
 
 module Fmt {
@@ -61,6 +76,18 @@ module Fmt {
             return NONE;
         }
         return Math.round(statute ? meters * 3.28084 : meters).toNumber().toString() + (statute ? "ft" : "m");
+    }
+
+    const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+
+    //! Compass point the wind comes from, e.g. "W" for a bearing of 270 degrees.
+    function compass(bearing as Number) as String {
+        return COMPASS[((bearing % 360 + 22) / 45) % 8] as String;
+    }
+
+    //! Wind speed without unit: km/h, or mph with statute units.
+    function wind(kmh as Number, statute as Boolean) as String {
+        return (statute ? Math.round(kmh / 1.609344).toNumber() : kmh).toString();
     }
 
     function number(v) as String {
@@ -142,18 +169,16 @@ class FieldCtx {
     }
 }
 
-//! A rendered field: icon glyph, text, colour override and optional badge.
+//! A rendered field: icon glyph, text and colour override.
 class FieldValue {
     var icon as String?;
     var text as String;
     var color as Number?;
-    var badge as String?;
 
-    function initialize(icon as String?, text as String, color as Number?, badge as String?) {
+    function initialize(icon as String?, text as String, color as Number?) {
         self.icon = icon;
         self.text = text;
         self.color = color;
-        self.badge = badge;
     }
 }
 
@@ -161,41 +186,45 @@ module Fields {
     function value(id as Number, c as FieldCtx) as FieldValue? {
         switch (id) {
             case Fid.DATE:
-                var date = c.info();
-                return new FieldValue(null, (date.month as String).toUpper() + " " + date.day, null, null);
+                return new FieldValue(null, dateText(c.info()), null);
+            case Fid.DAY_DATE:
+                var info = c.info();
+                return new FieldValue(null, (info.day_of_week as String).toUpper() + " " + dateText(info), null);
             case Fid.WEEKDAY:
-                return new FieldValue(null, (c.info().day_of_week as String).toUpper(), null, null);
+                return new FieldValue(null, (c.info().day_of_week as String).toUpper(), null);
             case Fid.STEPS:
-                return new FieldValue(Icons.STEPS, Fmt.number(c.activity().steps), null, null);
+                return new FieldValue(Icons.STEPS, Fmt.number(c.activity().steps), null);
             case Fid.DISTANCE:
                 var cm = c.activity().distance;
-                return new FieldValue(Icons.DISTANCE, cm != null ? Fmt.distance(cm, c.statute()) : Fmt.NONE, null, null);
+                return new FieldValue(Icons.DISTANCE, cm != null ? Fmt.distance(cm, c.statute()) : Fmt.NONE, null);
             case Fid.CALORIES:
-                return new FieldValue(Icons.CALORIES, Fmt.number(c.activity().calories), null, null);
+                return new FieldValue(Icons.CALORIES, Fmt.number(c.activity().calories), null);
             case Fid.FLOORS:
                 var floors = (ActivityMonitor.Info has :floorsClimbed) ? c.activity().floorsClimbed : null;
-                return new FieldValue(Icons.FLOORS, Fmt.number(floors), null, null);
+                return new FieldValue(Icons.FLOORS, Fmt.number(floors), null);
             case Fid.ACTIVE:
                 var week = (ActivityMonitor.Info has :activeMinutesWeek) ? c.activity().activeMinutesWeek : null;
-                return new FieldValue(Icons.ACTIVE, Fmt.number(week != null ? week.total : null), null, null);
+                return new FieldValue(Icons.ACTIVE, Fmt.number(week != null ? week.total : null), null);
             case Fid.HEART:
-                return new FieldValue(Icons.HEART, liveText(id) as String, null, null);
+                return new FieldValue(Icons.HEART, liveText(id) as String, null);
             case Fid.BODY_BATTERY:
-                return new FieldValue(Icons.BODY_BATTERY, Fmt.number(Health.bodyBattery(c.nowSec)), null, null);
+                return new FieldValue(Icons.BODY_BATTERY, Fmt.number(Health.bodyBattery(c.nowSec)), null);
             case Fid.STRESS:
-                return new FieldValue(Icons.STRESS, Fmt.number(Health.stress(c.nowSec)), null, null);
+                return new FieldValue(Icons.STRESS, Fmt.number(Health.stress(c.nowSec)), null);
             case Fid.BATTERY:
-                return new FieldValue(Icons.BATTERY, Fmt.percent(Math.round(c.stats().battery).toNumber()), null, null);
+                var pct = Math.round(c.stats().battery).toNumber();
+                return new FieldValue(Icons.battery(pct), Fmt.percent(pct), null);
             case Fid.BATTERY_DAYS:
                 var days = (System.Stats has :batteryInDays) ? c.stats().batteryInDays : null;
-                return new FieldValue(Icons.BATTERY, days != null ? days.toNumber() + "d" : Fmt.NONE, null, null);
+                var level = Icons.battery(Math.round(c.stats().battery).toNumber());
+                return new FieldValue(level, days != null ? days.toNumber() + "d" : Fmt.NONE, null);
             case Fid.NOTIFICATIONS:
-                return new FieldValue(Icons.NOTIFICATIONS, Fmt.number(c.device().notificationCount), null, null);
+                return new FieldValue(Icons.NOTIFICATIONS, Fmt.number(c.device().notificationCount), null);
             case Fid.BLUETOOTH:
                 var on = c.device().phoneConnected;
-                return new FieldValue(on ? Icons.BLUETOOTH : Icons.BLUETOOTH_OFF, "", on ? null : c.settings.colors[Settings.DIM], null);
+                return new FieldValue(on ? Icons.BLUETOOTH : Icons.BLUETOOTH_OFF, "", on ? null : c.settings.colors[Settings.DIM]);
             case Fid.ALARMS:
-                return new FieldValue(Icons.ALARM, Fmt.number(c.device().alarmCount), null, null);
+                return new FieldValue(Icons.ALARM, Fmt.number(c.device().alarmCount), null);
             case Fid.WEATHER:
                 return weather(c);
             case Fid.TEMP_RANGE:
@@ -205,19 +234,21 @@ module Fields {
                 var range = low != null && high != null
                     ? Fmt.tempValue(low, c.tempStatute()) + "/" + Fmt.tempValue(high, c.tempStatute())
                     : Fmt.NONE;
-                return new FieldValue(Icons.THERMOMETER, range, null, null);
+                return new FieldValue(Icons.THERMOMETER, range, null);
             case Fid.RAIN:
                 var w = c.wx();
-                return new FieldValue(Icons.RAIN, Fmt.percent(w != null ? w.rainChance : null), null, null);
+                return new FieldValue(Icons.RAIN, Fmt.percent(w != null ? w.rainChance : null), null);
             case Fid.SUN:
                 return sun(c);
             case Fid.ALTITUDE:
-                return new FieldValue(Icons.ALTITUDE, Fmt.altitude(Health.altitude(c.nowSec), c.elevationStatute()), null, null);
+                return new FieldValue(Icons.ALTITUDE, Fmt.altitude(Health.altitude(c.nowSec), c.elevationStatute()), null);
             case Fid.PRESSURE:
                 var p = Health.pressure(c.nowSec);
-                return new FieldValue(Icons.PRESSURE, p != null ? Math.round(p).toNumber().toString() : Fmt.NONE, null, null);
+                return new FieldValue(Icons.PRESSURE, p != null ? Math.round(p).toNumber().toString() : Fmt.NONE, null);
+            case Fid.WIND:
+                return wind(c);
             case Fid.SECONDS:
-                return new FieldValue(Icons.TIMER, c.secondsFrozen ? Fmt.NONE : liveText(id) as String, null, null);
+                return new FieldValue(Icons.TIMER, c.secondsFrozen ? Fmt.NONE : liveText(id) as String, null);
         }
         return null;
     }
@@ -230,23 +261,41 @@ module Fields {
         return id == Fid.HEART ? Fmt.number(Health.heartRate()) : null;
     }
 
+    function dateText(info as Gregorian.Info) as String {
+        return (info.month as String).toUpper() + " " + info.day;
+    }
+
     function weather(c as FieldCtx) as FieldValue {
         var wx = c.wx();
         if (wx == null) {
-            return new FieldValue(Icons.THERMOMETER, Fmt.NONE, c.settings.colors[Settings.DIM], null);
+            return new FieldValue(Icons.THERMOMETER, Fmt.NONE, c.settings.colors[Settings.DIM]);
         }
-        var badge = wx.swiss && c.settings.chMark ? "CH" : null;
-        return new FieldValue(wx.glyph, Fmt.temp(wx.temp, c.tempStatute()), wx.stale ? c.settings.colors[Settings.DIM] : null, badge);
+        return new FieldValue(wx.glyph, Fmt.temp(wx.temp, c.tempStatute()), wx.stale ? c.settings.colors[Settings.DIM] : null);
+    }
+
+    function wind(c as FieldCtx) as FieldValue {
+        var wx = c.wx();
+        var kmh = wx != null ? wx.windKmh : null;
+        if (wx == null || kmh == null) {
+            return new FieldValue(Icons.WIND, Fmt.NONE, c.settings.colors[Settings.DIM]);
+        }
+        var bearing = wx.windBearing;
+        var speed = Fmt.wind(kmh, c.statute());
+        if (bearing == null) {
+            return new FieldValue(Icons.WIND, speed, wx.stale ? c.settings.colors[Settings.DIM] : null);
+        }
+        var text = Fmt.compass(bearing) + " " + speed;
+        return new FieldValue(Icons.windArrow(bearing), text, wx.stale ? c.settings.colors[Settings.DIM] : null);
     }
 
     function sun(c as FieldCtx) as FieldValue {
         var ev = Health.nextSunEvent(c.now);
         if (ev == null) {
-            return new FieldValue(Icons.SUNRISE, Fmt.NONE, null, null);
+            return new FieldValue(Icons.SUNRISE, Fmt.NONE, null);
         }
         var t = Gregorian.info(new Time.Moment(ev[1] as Number), Time.FORMAT_SHORT);
         var icon = (ev[0] as Boolean) ? Icons.SUNRISE : Icons.SUNSET;
-        return new FieldValue(icon, Fmt.hm(t.hour, t.min, c.device().is24Hour), null, null);
+        return new FieldValue(icon, Fmt.hm(t.hour, t.min, c.device().is24Hour), null);
     }
 
     //! Gauge fill in 0..1 and whether high values are bad, or null when off/unknown.

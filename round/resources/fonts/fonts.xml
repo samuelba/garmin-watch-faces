@@ -3,7 +3,6 @@
         <font id="TimeSolid" filename="time_solid.fnt" antialias="true" filter="0123456789"/>
         <font id="TimeOutline" filename="time_outline.fnt" antialias="true" filter="0123456789"/>
         <font id="Value" filename="value.fnt" antialias="true"/>
-        <font id="Small" filename="small.fnt" antialias="true" filter="CH"/>
         <font id="Icons" filename="icons.fnt" antialias="true"/>
     </fonts>
 </resources>

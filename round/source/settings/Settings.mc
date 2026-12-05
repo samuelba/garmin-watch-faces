@@ -14,7 +14,6 @@ class Settings {
     var dividers as Boolean;
     var ticks as Boolean;
     var gaugeLevel as Boolean;
-    var chMark as Boolean;
     var live as Boolean;
     var wxAuto as Boolean;
     var wxInterval as Number;
@@ -40,7 +39,6 @@ class Settings {
         dividers = bool("dividers", true);
         ticks = bool("ticks", false);
         gaugeLevel = bool("gaugeLevel", false);
-        chMark = bool("chMark", true);
         wxAuto = num("wxSource", 0) == 0;
         wxInterval = num("wxInterval", 1);
     }
@@ -57,7 +55,7 @@ class Settings {
 
     //! Colours of the selected theme, or the custom colours for theme 0.
     static function palette() as Array<Number> {
-        var theme = num("theme", 1);
+        var theme = num("theme", Catalog.DEFAULT_THEME);
         if (theme > 0 && theme < Catalog.THEMES.size()) {
             return Catalog.THEMES[theme] as Array<Number>;
         }

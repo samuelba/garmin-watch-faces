@@ -25,7 +25,9 @@ module Fid {
     const ALTITUDE = 20;
     const PRESSURE = 21;
     const SECONDS = 22;
-    const COUNT = 23;
+    const WIND = 23;
+    const DAY_DATE = 24;
+    const COUNT = 25;
 }
 
 module Gid {
@@ -67,7 +69,9 @@ module Catalog {
         Rez.Strings.f_SUN,
         Rez.Strings.f_ALTITUDE,
         Rez.Strings.f_PRESSURE,
-        Rez.Strings.f_SECONDS
+        Rez.Strings.f_SECONDS,
+        Rez.Strings.f_WIND,
+        Rez.Strings.f_DAY_DATE
     ];
     const GAUGE_NAMES = [
         Rez.Strings.g_OFF,
@@ -152,6 +156,7 @@ module Catalog {
         [0x000000, 0xFFFFFF, 0xFF0000, 0xFFFFFF, 0xFF5555, 0x550000, 0xFF0000, 0x555555],
         [0x000000, 0xFFFFFF, 0xAA55FF, 0xFFAAFF, 0xAA55FF, 0x5500AA, 0xAA55FF, 0x555555]
     ];
+    const DEFAULT_THEME = 4;
     const HOURSTYLE_NAMES = [Rez.Strings.hourStyle0, Rez.Strings.hourStyle1];
     const MINSTYLE_NAMES = [Rez.Strings.minStyle0, Rez.Strings.minStyle1];
     const WXSOURCE_NAMES = [Rez.Strings.wxSource0, Rez.Strings.wxSource1];

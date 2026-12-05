@@ -7,8 +7,6 @@ import Toybox.WatchUi;
 module SettingsMenu {
     const TOGGLE_DISPLAY = ["dividers", "ticks", "gaugeLevel", "live"];
     const TOGGLE_DISPLAY_NAMES = [Rez.Strings.dividers, Rez.Strings.ticks, Rez.Strings.gaugeLevel, Rez.Strings.live];
-    const TOGGLE_WEATHER = ["chMark"];
-    const TOGGLE_WEATHER_NAMES = [Rez.Strings.chMark];
 
     function root() as [WatchUi.Views, WatchUi.InputDelegates] {
         var menu = new WatchUi.Menu2({ :title => Rez.Strings.Customize });
@@ -39,7 +37,6 @@ module SettingsMenu {
         } else {
             menu = new WatchUi.Menu2({ :title => Rez.Strings.Weather });
             addChoices(menu, ["wxSource", "wxInterval"], [Rez.Strings.wxSource, Rez.Strings.wxInterval]);
-            addToggles(menu, TOGGLE_WEATHER, TOGGLE_WEATHER_NAMES);
         }
         return menu;
     }

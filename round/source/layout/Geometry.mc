@@ -4,10 +4,11 @@ import Toybox.Math;
 //! Screen positions, designed on a 280 px round screen and scaled to the device.
 class Geometry {
     // Slot order: Top, Top 2, Left 1-3, Right 1-3, Bottom.
-    static const BASE_X = [0, 0, -88, -96, -88, 88, 96, 88, 0];
-    static const BASE_VALUE_Y = [-103, -80, -66, -8, 71, -66, -8, 71, 111];
-    static const BASE_ICON_Y = [-103, -80, -42, 16, 47, -42, 16, 47, 88];
-    static const DIVIDER_ANGLES = [35, 72, 109, 146];
+    // Side slots sit in the middle of their divider sectors (50, 90 and 130 degrees).
+    static const BASE_X = [0, 0, -82, -104, -82, 82, 104, 82, 0];
+    static const BASE_VALUE_Y = [-115, -90, -79, -12, 79, -79, -12, 79, 111];
+    static const BASE_ICON_Y = [-115, -90, -55, 12, 55, -55, 12, 55, 88];
+    static const DIVIDER_ANGLES = [30, 70, 110, 150];
 
     var cx as Number;
     var cy as Number;
@@ -39,9 +40,9 @@ class Geometry {
             valueY[i] = cy + scale(BASE_VALUE_Y[i], s);
             iconY[i] = cy + scale(BASE_ICON_Y[i], s);
         }
-        hourY = cy - scale(31, s);
-        minY = cy + scale(31, s);
-        gaugeRadius = scale(55, s);
+        hourY = cy - scale(34, s);
+        minY = cy + scale(34, s);
+        gaugeRadius = scale(64, s);
         gaugePen = scale(6, s);
         dividerInner = scale(86, s);
         dividerOuter = scale(137, s);

@@ -44,7 +44,9 @@ Picking a single color switches the theme to *Custom* and keeps the other colors
 | Inside Switzerland | MeteoSwiss ICON-CH1/CH2 via Open-Meteo (`meteoswiss_icon_seamless`) | Background fetch every 15/30/60 min while the phone is connected |
 | Elsewhere, or if MeteoSwiss data is older than 6 h | Garmin weather (`Toybox.Weather`) | Whenever the phone syncs it |
 
-MeteoSwiss values older than 2 h are drawn in the dim color. The small **CH** badge marks MeteoSwiss data.
+MeteoSwiss values older than 2 h are drawn in the dim color.
+
+The **Wind** field shows an arrow pointing where the wind blows to, the compass point it comes from and the speed in km/h (mph with statute units), e.g. `W 12`.
 
 ## Battery
 

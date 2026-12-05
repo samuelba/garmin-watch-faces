@@ -1,6 +1,7 @@
 import Toybox.Application;
 import Toybox.Background;
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.Position;
 import Toybox.Time;
 import Toybox.Weather;
@@ -11,15 +12,22 @@ class WeatherSnapshot {
     var low as Number?;
     var high as Number?;
     var rainChance as Number?;
+    var windKmh as Number?;
+    var windBearing as Number?;
     var swiss as Boolean;
     var stale as Boolean;
 
-    function initialize(glyph as String, temp as Number?, low as Number?, high as Number?, rainChance as Number?, swiss as Boolean, stale as Boolean) {
+    function initialize(
+        glyph as String, temp as Number?, low as Number?, high as Number?, rainChance as Number?,
+        windKmh as Number?, windBearing as Number?, swiss as Boolean, stale as Boolean
+    ) {
         self.glyph = glyph;
         self.temp = temp;
         self.low = low;
         self.high = high;
         self.rainChance = rainChance;
+        self.windKmh = windKmh;
+        self.windBearing = windBearing;
         self.swiss = swiss;
         self.stale = stale;
     }
@@ -115,9 +123,11 @@ module WeatherRepo {
         if (source != WeatherPolicy.GARMIN) {
             var wx = _swiss as Dictionary;
             var day = isDay != null ? isDay : wx["d"] != 0;
+            var wind = wx["ws"] != null ? [wx["ws"], wx["wd"]] : garminWind();
             return new WeatherSnapshot(
                 WeatherIcons.forWmo(wx["c"] as Number, day),
                 wx["t"] as Number?, wx["lo"] as Number?, wx["hi"] as Number?, wx["p"] as Number?,
+                wind[0] as Number?, wind[1] as Number?,
                 true, source == WeatherPolicy.SWISS_STALE
             );
         }
@@ -133,12 +143,22 @@ module WeatherRepo {
         return new WeatherSnapshot(
             condition != null ? WeatherIcons.forGarmin(condition, isDay) : WeatherIcons.UNKNOWN,
             toNumber(cc.temperature), toNumber(cc.lowTemperature), toNumber(cc.highTemperature),
-            toNumber(cc.precipitationChance), false, false
+            toNumber(cc.precipitationChance), msToKmh(cc.windSpeed), toNumber(cc.windBearing), false, false
         );
+    }
+
+    //! [km/h, bearing] from Garmin weather, for MeteoSwiss data stored before wind was fetched.
+    function garminWind() as Array {
+        var cc = Weather.getCurrentConditions();
+        return cc != null ? [msToKmh(cc.windSpeed), toNumber(cc.windBearing)] : [null, null];
     }
 
     function toNumber(v) as Number? {
         return (v instanceof Number || v instanceof Float) ? v.toNumber() : null;
+    }
+
+    function msToKmh(v) as Number? {
+        return (v instanceof Number || v instanceof Float) ? Math.round(v * 3.6).toNumber() : null;
     }
 
     //! Remembers the last known position for MeteoSwiss lookups and sunrise/sunset.

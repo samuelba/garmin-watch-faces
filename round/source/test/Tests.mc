@@ -15,7 +15,10 @@ function geoDetectsSwissCities(logger as Logger) as Boolean {
 (:test)
 function openMeteoReduceKeepsShownValues(logger as Logger) as Boolean {
     var data = {
-        "current" => { "temperature_2m" => 12.6, "weather_code" => 3, "is_day" => 1 },
+        "current" => {
+            "temperature_2m" => 12.6, "weather_code" => 3, "is_day" => 1,
+            "wind_speed_10m" => 17.6, "wind_direction_10m" => 225
+        },
         "daily" => {
             "temperature_2m_min" => [4.2],
             "temperature_2m_max" => [14.5],
@@ -30,6 +33,8 @@ function openMeteoReduceKeepsShownValues(logger as Logger) as Boolean {
     Test.assertEqual(out["hi"], 15);
     Test.assertEqual(out["p"], 40);
     Test.assertEqual(out["ts"], 1000);
+    Test.assertEqual(out["ws"], 18);
+    Test.assertEqual(out["wd"], 225);
     return true;
 }
 
@@ -41,6 +46,7 @@ function openMeteoReduceRejectsErrors(logger as Logger) as Boolean {
     Test.assertEqual(partial["t"], -2);
     Test.assertEqual(partial["d"], 0);
     Test.assert(partial["lo"] == null);
+    Test.assert(partial["ws"] == null);
     return true;
 }
 
@@ -138,5 +144,40 @@ function gaugeSegmentsAndLevels(logger as Logger) as Boolean {
     Test.assertEqual(Renderer.levelColor(0.1, false), Renderer.LEVEL_LOW);
     Test.assertEqual(Renderer.levelColor(0.9, false), Renderer.LEVEL_HIGH);
     Test.assertEqual(Renderer.levelColor(0.9, true), Renderer.LEVEL_LOW);
+    return true;
+}
+
+(:test)
+function windArrowPointsDownwind(logger as Logger) as Boolean {
+    Test.assertEqual(Icons.windArrow(0), "4");
+    Test.assertEqual(Icons.windArrow(90), "6");
+    Test.assertEqual(Icons.windArrow(180), "0");
+    Test.assertEqual(Icons.windArrow(225), "1");
+    Test.assertEqual(Icons.windArrow(359), "4");
+    Test.assertEqual(Icons.windArrow(337), "3");
+    Test.assertEqual(Icons.windArrow(338), "4");
+    Test.assertEqual(Fmt.compass(0), "N");
+    Test.assertEqual(Fmt.compass(22), "N");
+    Test.assertEqual(Fmt.compass(23), "NE");
+    Test.assertEqual(Fmt.compass(270), "W");
+    Test.assertEqual(Fmt.compass(337), "NW");
+    Test.assertEqual(Fmt.compass(338), "N");
+    Test.assertEqual(Fmt.compass(360), "N");
+    Test.assertEqual(Fmt.wind(18, false), "18");
+    Test.assertEqual(Fmt.wind(18, true), "11");
+    Test.assertEqual(WeatherRepo.msToKmh(5.0), 18);
+    Test.assert(WeatherRepo.msToKmh(null) == null);
+    return true;
+}
+
+(:test)
+function batteryIconFillsInTenPercentSteps(logger as Logger) as Boolean {
+    Test.assertEqual(Icons.battery(0), "o");
+    Test.assertEqual(Icons.battery(4), "o");
+    Test.assertEqual(Icons.battery(5), "p");
+    Test.assertEqual(Icons.battery(50), "t");
+    Test.assertEqual(Icons.battery(94), "x");
+    Test.assertEqual(Icons.battery(100), "y");
+    Test.assertEqual(Icons.battery(130), "y");
     return true;
 }

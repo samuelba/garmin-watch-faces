@@ -25,11 +25,10 @@ TEXT_CHARS = (
     + "°ÄÖÜäöüÉÈÀéèàçñ"
 )
 
-# Icon font: ASCII key -> Material Design Icons codepoint (see source/render/Icons.mc).
+# Icon font: ASCII key -> Material Design Icons codepoint (see module Icons in source/data/Fields.mc).
 ICONS = {
     "A": 0xF0DFA,  # steps (shoe print)
     "B": 0xF02D1,  # heart
-    "C": 0xF0079,  # battery
     "D": 0xF0361,  # notifications (message)
     "E": 0xF00AF,  # bluetooth
     "F": 0xF00B2,  # bluetooth off
@@ -63,6 +62,14 @@ ICONS = {
     "m": 0xF0592,  # hail
     "n": 0xF059D,  # wind
 }
+
+# Wind direction: "0".."7" is the arrow pointing N, NE, ... NW (rotated F0390 navigation).
+ARROW = 0xF0390
+ARROW_KEYS = "01234567"
+
+# Battery lying on its side: "o".."y" is empty, 10 %, ... 90 %, full.
+BATTERY_LEVELS = [0xF008E, 0xF007A, 0xF007B, 0xF007C, 0xF007D, 0xF007E, 0xF007F, 0xF0080, 0xF0081, 0xF0082, 0xF0079]
+BATTERY_KEYS = "opqrstuvwxy"
 
 
 def fetch_barlow(cache: Path, weight: str) -> Path:
@@ -126,9 +133,28 @@ def ch_is_upper_or_symbol(ch: str) -> bool:
     return not ch.islower() and ch not in ",;_()[]{}|@$Qj"
 
 
+def render_rotated(font_path: Path, key: str, cp: int, degrees: float, height_px: int, scale: float, oversample: int = 4) -> Glyph:
+    """Rotate clockwise at high resolution in a fixed square, so rotated variants keep the same size and centre."""
+    size = height_px * oversample
+    font = ImageFont.truetype(str(font_path), round(size * scale))
+    base = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(base).text((size / 2, size / 2), chr(cp), font=font, fill=255, anchor="mm")
+    img = base.rotate(-degrees, resample=Image.BICUBIC).resize((height_px, height_px), Image.LANCZOS)
+    l, _, r, _ = img.getbbox()
+    return Glyph(key, img.crop((l, 0, r, height_px)), 0, 0, r - l + 1)
+
+
+def render_arrow_glyphs(font_path: Path, height_px: int) -> list[Glyph]:
+    return [render_rotated(font_path, key, ARROW, 45 * i, height_px, 0.8) for i, key in enumerate(ARROW_KEYS)]
+
+
+def render_battery_glyphs(font_path: Path, height_px: int) -> list[Glyph]:
+    return [render_rotated(font_path, key, cp, 90, height_px, 1.0) for key, cp in zip(BATTERY_KEYS, BATTERY_LEVELS)]
+
+
 def render_icon_glyphs(font_path: Path, height_px: int) -> tuple[list[Glyph], int]:
     font = ImageFont.truetype(str(font_path), round(height_px * 1.05))
-    glyphs = []
+    glyphs = render_arrow_glyphs(font_path, height_px) + render_battery_glyphs(font_path, height_px)
     for key, cp in ICONS.items():
         ch = chr(cp)
         l, t, r, b = font.getbbox(ch)
@@ -201,12 +227,11 @@ def main() -> None:
 
     bold = fetch_barlow(args.cache, "SemiBold")
     medium = fetch_barlow(args.cache, "Medium")
-    time_cap = 54
+    time_cap = 60
 
     write_font("time_solid", "Barlow Condensed SemiBold", *render_text_glyphs(bold, time_cap, DIGITS, tabular=True))
     write_font("time_outline", "Barlow Condensed Medium Outline", *render_text_glyphs(medium, time_cap, DIGITS, outline=2, tabular=True))
     write_font("value", "Barlow Condensed SemiBold", *render_text_glyphs(bold, 19, TEXT_CHARS))
-    write_font("small", "Barlow Condensed Medium", *render_text_glyphs(medium, 12, TEXT_CHARS))
     write_font("icons", "Material Design Icons", *render_icon_glyphs(args.nerd_font, 22))
     write_launcher_icon(bold)
 

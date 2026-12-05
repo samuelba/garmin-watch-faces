@@ -7,14 +7,12 @@ class Fonts {
     var timeSolid as Graphics.FontType;
     var timeOutline as Graphics.FontType;
     var value as Graphics.FontType;
-    var small as Graphics.FontType;
     var icons as Graphics.FontType;
 
     function initialize() {
         timeSolid = WatchUi.loadResource(Rez.Fonts.TimeSolid) as Graphics.FontType;
         timeOutline = WatchUi.loadResource(Rez.Fonts.TimeOutline) as Graphics.FontType;
         value = WatchUi.loadResource(Rez.Fonts.Value) as Graphics.FontType;
-        small = WatchUi.loadResource(Rez.Fonts.Small) as Graphics.FontType;
         icons = WatchUi.loadResource(Rez.Fonts.Icons) as Graphics.FontType;
     }
 }
@@ -22,8 +20,8 @@ class Fonts {
 module Renderer {
     const CENTER = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
     const LEFT = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
-    const RIGHT = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
     const SEGMENTS = 6;
+    const DIVIDER_PEN = 2;
     const SEGMENT_GAP = 4.0;
     const LEVEL_LOW = 0xFF0000;
     const LEVEL_MID = 0xFFAA00;
@@ -36,13 +34,14 @@ module Renderer {
 
     function decor(dc as Graphics.Dc, g as Geometry, s as Settings, lines as Array<Array<Number>>) as Void {
         dc.setColor(s.colors[Settings.LINE], Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(1);
         if (s.dividers) {
+            dc.setPenWidth(DIVIDER_PEN);
             for (var i = 0; i < lines.size(); i++) {
                 var l = lines[i];
                 dc.drawLine(l[0], l[1], l[2], l[3]);
             }
         }
+        dc.setPenWidth(1);
         if (s.ticks) {
             for (var m = 0; m < 60; m++) {
                 var a = Math.toRadians(m * 6);
@@ -85,7 +84,6 @@ module Renderer {
             }
             dc.setColor(valueColor, Graphics.COLOR_TRANSPARENT);
             dc.drawText(left + iconW, y, f.value, v.text, LEFT);
-            badge(dc, f, v, left + iconW + textW + 2, y, valueColor, LEFT);
             return;
         }
 
@@ -103,17 +101,6 @@ module Renderer {
         if (hasText) {
             dc.setColor(valueColor, Graphics.COLOR_TRANSPARENT);
             dc.drawText(x, valueY, f.value, v.text, CENTER);
-            var half = dc.getTextWidthInPixels(v.text, f.value) / 2 + 2;
-            var inward = x > g.cx;
-            badge(dc, f, v, inward ? x - half : x + half, valueY, valueColor, inward ? RIGHT : LEFT);
-        }
-    }
-
-    //! Small superscript label next to a value, e.g. "CH" for MeteoSwiss data.
-    function badge(dc as Graphics.Dc, f as Fonts, v as FieldValue, x as Number, y as Number, color as Number, justify as Number) as Void {
-        if (v.badge != null) {
-            dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(x, y - 6, f.small, v.badge as String, justify);
         }
     }
 

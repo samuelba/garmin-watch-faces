@@ -40,7 +40,7 @@ module OpenMeteo {
             "latitude" => lat.format("%.3f"),
             "longitude" => lon.format("%.3f"),
             "models" => "meteoswiss_icon_seamless",
-            "current" => "temperature_2m,weather_code,is_day",
+            "current" => "temperature_2m,weather_code,is_day,wind_speed_10m,wind_direction_10m",
             "daily" => "temperature_2m_max,temperature_2m_min,precipitation_probability_max",
             "forecast_days" => 1,
             "timezone" => "auto"
@@ -64,6 +64,8 @@ module OpenMeteo {
             "d" => current["is_day"] == 0 ? 0 : 1,
             "ts" => now
         } as Dictionary<String, Number>;
+        putNumber(out, "ws", current["wind_speed_10m"]);
+        putNumber(out, "wd", current["wind_direction_10m"]);
         var daily = data["daily"];
         if (daily instanceof Dictionary) {
             putFirst(out, "lo", daily["temperature_2m_min"]);
@@ -75,10 +77,13 @@ module OpenMeteo {
 
     function putFirst(out as Dictionary<String, Number>, key as String, series) as Void {
         if (series instanceof Array && series.size() > 0) {
-            var v = series[0];
-            if (v instanceof Number || v instanceof Float) {
-                out[key] = roundToNumber(v);
-            }
+            putNumber(out, key, series[0]);
+        }
+    }
+
+    function putNumber(out as Dictionary<String, Number>, key as String, v) as Void {
+        if (v instanceof Number || v instanceof Float) {
+            out[key] = roundToNumber(v);
         }
     }
 

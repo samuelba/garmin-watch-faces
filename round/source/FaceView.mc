@@ -152,6 +152,7 @@ class LiveFaceView extends FaceView {
             return;
         }
         dc.setColor(_settings.colors[Settings.LINE], Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(Renderer.DIVIDER_PEN);
         for (var j = 0; j < _lines.size(); j++) {
             var l = _lines[j];
             if (Geometry.overlaps(box, l)) {

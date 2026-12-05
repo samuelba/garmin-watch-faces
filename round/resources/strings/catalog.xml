@@ -23,6 +23,8 @@
     <string id="f_ALTITUDE">Altitude</string>
     <string id="f_PRESSURE">Pressure</string>
     <string id="f_SECONDS">Seconds</string>
+    <string id="f_WIND">Wind</string>
+    <string id="f_DAY_DATE">Day + date</string>
     <string id="g_OFF">Off</string>
     <string id="g_BATTERY">Battery</string>
     <string id="g_BODY_BATTERY">Body Battery</string>
@@ -98,6 +100,5 @@
     <string id="dividers">Divider lines</string>
     <string id="ticks">Minute ticks</string>
     <string id="gaugeLevel">Level colors</string>
-    <string id="chMark">MeteoSwiss badge</string>
     <string id="live">Live seconds/HR</string>
 </strings>
